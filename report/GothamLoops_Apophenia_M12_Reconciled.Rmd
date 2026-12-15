@@ -1,0 +1,152 @@
+---
+title: "Geometry of Admissible Population Augmentation"
+subtitle: "Gotham Loops × Apophenia — M12 reconciled revision 1 and M1–M12 scientific synthesis"
+date: "December 15, 2026"
+output: html_document
+---
+
+## Status and scope
+
+Reconciled mathematical research note, following the accepted M1–M11 and C01–C02 checkpoint (public repository `mightymetrika/gothamloops.apophenia`, accepted commit `864f7a0`). The researcher authorized the M12 common-shift augmentation investigation and requested a narrative review of M1–M12. No prior accepted source is replaced. No R package changes, human observer experiment, or claim of originality is made. This is a research record, not a manuscript outline that must be followed. The working scientific question is how much new heterogeneity can be accommodated while preserving detectable structure, and which forms of heterogeneity are admissible when their geometry is informative. Two independent AI mathematical assessments returned on December 15, 2026 found no principal mathematical errors and recommended minor qualifications. This revision incorporates those qualifications and was accepted by the researcher on December 15, 2026 as mathematical checkpoint M12. Computational validation is deferred. Independent AI assessment is not journal peer review. The original candidate is preserved separately.
+
+## 1. Model and interpretation
+
+Retain the indexed, signed, balanced, with-replacement lineup experiment of M1–M3, with $n\ge1$ observations per group, $m\ge2$ panels, target index $J$, independent uniform balanced allocations $A_j$, and true allocation $G=A_J$. Let $p=2$, $\delta=\Delta e_1$, $\Delta>0$, $\sigma>0$. Conditional on the allocation, generate independent $X_i=G_i\delta/2+\epsilon_i$ with $\epsilon_i\sim N_2(0,\sigma^2I_2)$. Fix $0<w<1$ and a common displacement $v\in\mathbb R^2$. Observe
+
+$$W_i=X_i+B_i v,\qquad B_i\overset{\rm iid}{\sim}\mathrm{Bernoulli}(w),$$
+
+where the $B_i$ are independent of all clean data, allocations and target index. The observer receives $(W,A_1,\ldots,A_m)$, knows $v,w,\delta,\sigma$ and the original population midpoint zero, but not $B_i$ or $J$. This is a known-model oracle, not a human observer, estimated model or a method that presumes new observations are erroneous. The augmented group distributions have densities
+
+$$f_{g,v}(z)=(1-w)\phi_2(z;g\delta/2,\sigma^2I_2)+w\phi_2(z;g\delta/2+v,\sigma^2I_2),\quad g\in\{-1,1\}.$$
+
+The mixture represents independent sampling from new population compositions at fixed total sample size, with random component counts. It does **not** represent retaining realized original observations and appending fixed numbers of observations, fixed component counts per group, or shared site-level effects. It preserves the population mean contrast, not a realized sample contrast. In fact, the realized contrast changes by $(\bar B_+-\bar B_-)v$, whose conditional covariance given the genuine allocation is $2w(1-w)vv^\mathsf T/n$. Fixing component counts instead of sampling iid memberships changes the likelihood. If a realized original experiment is retained and recognizable in an enlarged experiment for the *same decision problem*, an optimal observer may ignore the extra information; one cannot infer M12's loss inequality for appending records or changing the lineup task. All scales are fixed. In particular, $w$ is strictly interior, not a limiting parameter here.
+
+Write $Q(v)$ for optimal indexed identification success under the mixture and $Q_0=Q^*_{n,m}(\Delta/\sigma)$ for the M3 clean baseline. Under $\Delta=0$ the equal-distribution null still gives chance $1/m$ by M2; target duplicates still create index ambiguity. All subsequent strict statements assume $\Delta>0$. At every fixed finite $n,m$ the baseline is strictly between chance and the M6 ceiling.
+
+## 2. M12a: exact moment geometry (not mixture power)
+
+Set $c=w(1-w)>0$. Independence yields $E(W\mid g)=g\delta/2+wv$ and common covariance $\Sigma'(v)=\sigma^2I_2+cvv^\mathsf T$. Within-group population heterogeneity (trace) is $H(v)=2\sigma^2+c\|v\|^2$, with increment $h(v)=c\|v\|^2$. For $v=(x,y)^\mathsf T$, the rank-one inverse identity gives
+
+$$D(v)=\frac{\delta^\mathsf T\Sigma'(v)^{-1}\delta}{\Delta^2/\sigma^2}=\frac{\sigma^2+cy^2}{\sigma^2+c(x^2+y^2)}.$$
+
+This also follows directly by inversion of the $2\times2$ covariance matrix. The Gaussian *surrogate* has the same means and covariance as the mixture, with success $Q_{\rm G}(v)=Q^*_{n,m}((\Delta/\sigma)\sqrt{D(v)})$ by M3. This is not a justified approximation or bound for actual mixture success.
+
+Fix $0<\kappa<1$ and $h>0$. The moment-based region $F_{\rm mom}=\{v:D(v)\ge\kappa,\ h(v)\ge h\}$ satisfies
+
+$$\kappa cx^2\le(1-\kappa)(\sigma^2+cy^2),\qquad c(x^2+y^2)\ge h.$$
+
+**Connectivity proposition.** Put $h_c=\sigma^2(1-\kappa)/\kappa$. The region is path-connected for $h\le h_c$ and has exactly two path-connected, unbounded components for $h>h_c$.
+
+Proof: along $v=r(\cos\theta,\sin\theta)$, the separation condition is $cr^2(\cos^2\theta-(1-\kappa))\le(1-\kappa)\sigma^2$. Every feasible point can move radially inward to the circle $r_0=\sqrt{h/c}$ without leaving the region. If $h\le h_c$ the entire circle is feasible; paths through this circle connect every pair. If $h>h_c$ the feasible angles on that circle satisfy $\cos^2\theta\le(1-\kappa)(1+\sigma^2/h)<1$, two nonempty closed arcs, one in each open half-plane $y>0$ and $y<0$. Radial paths and arcs connect points within each half-plane. No point on $y=0$ is feasible, hence no path connects the halves, and each half contains an unbounded orthogonal ray. At equality the circle is still wholly feasible, with its two horizontal points on the separation boundary. $\square$
+
+The same constraint can express the Gaussian surrogate's detection threshold by setting $\kappa=(d_\tau/d_0)^2$, $d_0=\Delta/\sigma$, where $1/m<\tau<Q_0$ and $d_\tau$ is the M7 inverse. Do not transfer its topology to actual mixture detection.
+
+**Dimensional qualification (referee 2).** The two-component transition is specific to the plane. For the corresponding isotropic moment problem in $p\ge2$, the normalized squared separation is $1-cr^2(u^\mathsf Te_1)^2/(\sigma^2+cr^2)$, with $v=ru$ and $\|u\|=1$. The minimum radius is still $r_0=\sqrt{h/c}$ (the trace increment is $h$, not the total trace $p\sigma^2+h$). Radial contraction to that sphere preserves feasibility. For $h>h_c$, the feasible directions satisfy $|u^\mathsf Te_1|\le a$, where $a=\sqrt{(1-\kappa)(1+\sigma^2/h)}\in(0,1)$. The map $(q,t)\mapsto(t,\sqrt{1-t^2}q)$ from $S^{p-2}\times[-a,a]$ is a homeomorphism onto the band, with inverse obtained by taking the first coordinate and normalizing the remaining coordinates. Thus for $p\ge3$ the band, and by radial contraction the whole moment region, are path-connected even above $h_c$. For $h\le h_c$ the whole minimum-radius sphere is feasible. This qualification concerns moment geometry only. The main M12 experiment remains two-dimensional.
+
+## 3. M12b: actual oracle and strict loss of indexed identification success
+
+Define the single-observation log likelihood ratio $\ell_v(z)=\log f_{+,v}(z)-\log f_{-,v}(z)$. The posterior weights are proportional to $\exp\{A_j^\mathsf T\ell_v(W)/2\}$: expand each log product into a common term $\frac12\sum_i\log(f_{+,v}(W_i)f_{-,v}(W_i))$ plus its allocation term. The optimal rule selects a maximum with uniform tie breaking. This score is not generally the linear score of M3. If numerical rank calculations are used later, ties must be treated appropriately rather than assuming M4's no-distinct-allocation-ties result automatically extends.
+
+**Proposition.** For all finite $v$, $Q(v)\le Q_0$, with equality if and only if $\delta^\mathsf T v=0$.
+
+Proof of weak inequality: the augmented data are generated from the clean experiment by independent additive Bernoulli shifts. Given clean data and allocations, this kernel does not depend on $J$. Every augmented observer can be emulated by a clean observer who draws the shifts. Equivalently, with the clean posterior vector $p(X,A)$, the augmented posterior is $E[p(X,A)\mid W,A]$; convexity of the maximum gives $Q(v)\le Q_0$. This is the elementary decision-theoretic garbling argument (Blackwell comparison).
+
+If $\delta^\mathsf T v=0$, all clean linear scores $A_j^\mathsf T(\delta^\mathsf T X_i/\sigma^2)_i$ are exactly recoverable from $W$. The clean optimal rule is therefore available and equality follows.
+
+For strictness when $s=\delta^\mathsf T v\ne0$, fix a positive-probability panel configuration in which $A_1=g$ and all $A_2,\ldots,A_m=b$, where $b$ is obtained from $g$ by exchanging one plus coordinate $i$ and one minus coordinate $k$. Such a pair exists even for $n=1$. Given any observed $W$ and this configuration, every binary vector $B$ has positive posterior probability: its prior is positive, and the Gaussian mixture densities of $W$ are everywhere positive. The difference between the clean scores for $g$ and $b$ has the sign of
+
+$$\delta^\mathsf T(W_i-W_k)-(B_i-B_k)s.$$
+
+On the nonempty open strip $0<\delta^\mathsf T(W_i-W_k)<|s|$, the choice $B_i=B_k=0$ makes $g$ strictly better. The choice $B_i-B_k=\operatorname{sign}(s)$ makes $b$ strictly better. Both have positive conditional probability. Thus the conditional clean posterior vectors have no common maximizing panel index (one maximizes only index 1, the other maximizes among 2 through $m$). For a finite vector of candidate indices, equality in $\max_j E[p_j]\le E[\max_jp_j]$ requires a maximizing index on the left to maximize almost surely on the right. Hence the conditional Jensen gap is strictly positive throughout this strip. The strip has positive probability by full support, and the chosen allocation configuration has positive probability. Integrating gives strict inequality. $\square$
+
+Strictness is established for the stated indexed zero-one decision problem, not for every decision problem or information measure. The proof uses the positive probability of the particular duplicate-decoy configuration; a different panel sampling protocol requires reconsideration. If $B$ were observed, $X=W-Bv$ could be reconstructed, and the optimal success would equal $Q_0$ for every $v$ (the independent $B$ adds no target information). This is a different observation scheme.
+
+## 4. M12c: recovery for large displacements, uniformly in direction
+
+**Theorem.** For fixed $n,m,\Delta,\sigma,w$ and $r=\|v\|>0$,
+
+$$0\le Q_0-Q(v)\le \min\{1,2n\bar\Phi((r-\Delta)/(2\sigma))\}.$$
+
+Consequently $Q(v)\to Q_0$ as $\|v\|\to\infty$, uniformly over all directions of $v$.
+
+Proof: put $u=v/r$. Given $W_i$, estimate $B_i$ by $\widehat B_i=1\{u^\mathsf TW_i>r/2\}$. Conditional on $G_i$ and $B_i$, the projected observation is Gaussian with mean $G_i u^\mathsf T\delta/2+B_i r$ and variance $\sigma^2$. Since $|u^\mathsf T\delta|\le\Delta$, for each conditional class the probability of a component-membership error is at most $\bar\Phi((r-\Delta)/(2\sigma))$. The probability of any component error is at most $2n$ times this bound by a union bound. Decode $\widehat X_i=W_i-\widehat B_i v$ and apply the clean optimal observer, using the same independent tie-break randomness as in the clean experiment. Whenever all components are correctly decoded the two decisions agree. The resulting success is at least $Q_0-\Pr(\exists i:\widehat B_i\ne B_i)$. The mixture oracle performs at least as well. Combine with M12b. $\square$
+
+The recovery uses known $v$, the original midpoint, and the clean score parameters. The bound depends on $n$ and does not establish uniformity in sample size or a simultaneous limit with M9. The recovery is due to increasingly distinguishable mixture components, not increasing the underlying mean contrast. It is not a statement that large variation helps a fixed observer, nor that different displacements are ordered by Blackwell informativeness. At every finite nonorthogonal shift there remains strictly positive loss. On any nonorthogonal ray, the function begins at $Q_0$, is strictly below $Q_0$ at every positive radius, and approaches $Q_0$ at infinity; it cannot be monotone on the ray.
+
+**Continuity.** For fixed allocation configuration the success integral is $(1/m)\int\max_j \prod_i f_{a_{ji},v}(w_i)\,dw$. Normal translations are continuous in $L^1$ (e.g. pointwise convergence of normalized densities and Scheffe's lemma). The mixture inherits that property; product density differences are bounded in $L^1$ by the sum of coordinate differences, by telescoping the products. The absolute difference between two maxima is bounded by the sum of absolute differences. Averaging over the finite allocation space gives continuity of $Q(v)$. No limiting tie assumption is needed.
+
+**Consequences for the actual feasible set.** Define $F_{\tau,h}=\{v:Q(v)\ge\tau,\ h(v)\ge h\}$ with $h\ge0$. If $\tau>Q_0$ this set is empty. If $\tau=Q_0$, it is the orthogonal line restricted by $c\|v\|^2\ge h$. If $\tau<Q_0$, all sufficiently large displacements, in every direction, belong to $F_{\tau,h}$ by the uniform bound and increasing heterogeneity. In particular the supremum of heterogeneity is infinite for all $\tau\le Q_0$ in dimension two. For $\tau<Q_0$ the detectability-only excluded region $\{v:Q(v)<\tau\}$ is open, bounded, and disjoint from the orthogonal line and a neighborhood of zero. It need not be nonempty for every such threshold. For any nonorthogonal $v_*$ choose $Q(v_*)<\tau<Q_0$. The region then contains $v_*$ and $-v_*$ (reflection of all coordinates and reversal of all allocation signs preserves the experiment and target index). These points lie on opposite sides of the orthogonal line, so there are at least two bounded connected components of the excluded region. No exact count, boundary shape or radial monotonicity on subintervals is claimed. In particular, disconnected excluded regions do not establish disconnected feasible regions or an exact connectivity transition for $F_{\tau,h}$. For $1/m<\tau<Q_0$ an explicit sufficient (not necessary) radius for eventual feasibility is
+
+$$R=\max\left\{\sqrt{h/c},\ \Delta+2\sigma\Phi^{-1}\left(1-\frac{Q_0-\tau}{2n}\right)\right\}.$$
+
+Every displacement with norm at least $R$ is feasible, directly by the recovery bound. With positive $h$, the origin is separately excluded by the variability requirement; the preceding component statement concerns detectability alone.
+
+## 5. M12d: a certified finite-sample example
+
+Take $n=1,m=2,\sigma=1,\Delta=4,w=1/2$. In the two-panel experiment the decoy duplicates the genuine allocation with probability $1/2$. From M4,
+
+$$Q_0=\tfrac14+\tfrac12\Phi(4/\sqrt2)\approx0.7488305663.$$
+
+At $v=4e_1=\delta$, consider an auxiliary experiment observing the noiseless component centers $C_i=G_i\delta/2+B_i v$. The observed mixture experiment is a Gaussian garbling of this auxiliary experiment, so its success cannot exceed that of the auxiliary experiment. For distinct panel allocations, the plus group has centers $2e_1,6e_1$ and the minus group has centers $-2e_1,2e_1$. Both observations occupy the common center $2e_1$ with probability $1/4$, and conditional on that event either target index is equally likely. Otherwise the distinct allocation is identified exactly. Hence
+
+$$Q(4e_1)\le\tfrac14+\tfrac12(1-\tfrac14\cdot\tfrac12)=0.6875.$$
+
+At $v=4e_2$, M12b gives $Q(4e_2)=Q_0$ exactly. Both displacements have $H=6$ and identical original and augmented group contrasts. At $v=10e_1$ the uniform recovery bound gives
+
+$$Q(10e_1)\ge Q_0-2\bar\Phi(3)\approx0.7461307702.$$
+
+For $\tau=0.72$, the origin, $4e_2$ and $10e_1$ meet the detectability requirement, but $4e_1$ does not. The two nonzero displacements along the signal axis have heterogeneities 6 and 27 respectively. If a strictly positive minimum heterogeneity is desired, e.g. $h=1$, the origin is excluded by that separate requirement while the other conclusions persist. Increasing heterogeneity along the signal axis eventually restores feasibility.
+
+The Gaussian surrogate for $v=r e_1$ uses $d=4/\sqrt{1+r^2/4}$. At $r=4$ it has success approximately $0.6985241973$, strictly above the mixture upper bound $0.6875$. At $r=10$ it has success approximately $0.6052250645$, strictly below the mixture lower bound $0.7461307702$. Therefore a Gaussian population with exactly matching first two moments can both overestimate and underestimate mixture detectability, even within this single family. Neither inequality is a numerical estimate of actual mixture success; both comparisons follow from rigorous bounds. Along the signal ray the Gaussian surrogate tends to chance while actual success tends to $Q_0$. At threshold $0.69$ the surrogate incorrectly admits $4e_1$, while at threshold $0.72$ it incorrectly excludes $10e_1$. These are different thresholds; no common-threshold two-sided decision example is asserted. The $n=1$ example requires signed allocations: the two distinct signed allocations describe the same unordered partition. It is a numerical oracle example, not a human graphical result.
+
+```{r analytic-reference}
+q0 <- 1/4 + pnorm(4/sqrt(2))/2
+lower10 <- q0 - 2*pnorm(3, lower.tail = FALSE)
+proxy <- function(r) 1/4 + pnorm(4/sqrt(2*(1+r^2/4)))/2
+upper4 <- 0.6875
+stopifnot(upper4 < .72, .72 < lower10, upper4 < proxy(4), proxy(10) < lower10)
+data.frame(displacement=c('4e1','4e2','10e1'), H=c(6,6,27),
+           oracle_lower=c(1/2,q0,lower10), oracle_upper=c(upper4,q0,q0),
+           gaussian_surrogate=c(proxy(4),q0,proxy(10)))
+```
+
+The displayed normal-CDF constants were independently evaluated using SciPy. The R chunk is illustrative and has not been executed or rendered here. No simulation is necessary to establish the example.
+
+## 6. Scientific interpretation and boundaries
+
+The key distinction is between variation that masks a signal and variation organized into distinguishable subpopulations. A trace-based maximum alone is infinite in this family and obscures the intermediate loss/recovery phenomenon. The full feasible set and the observer's available information reveal more. The geometry that matters is the contrast between a moment-based hyperbolic constraint and an actual oracle constraint that eventually admits all directions, with intermediate exclusions possible. The moment connectivity transition is a supporting observation, not necessarily a main result. It does not follow that a human can decode separated components, or that the known-model oracle can be replaced by an estimated classifier without loss. Fixed n, known direction, means, shift and covariance, iid membership, and identical common shifts all matter. A finite dataset with fixed batch sizes, unknown group or component membership model, differing proportions, or dependent units requires new analysis. A conventional linear test may behave very differently; Gaussian surrogate success is not the actual success of that linear test on mixture data.
+
+## 7. M1–M12 narrative audit
+
+Basis: the complete reconciled M1–M8 and M9–M11 Rmd sources and the accepted C01/C02 results summarized at the project checkpoints. All previous results stay in the public research record. These are provisional scientific roles, not edits to accepted mathematical notes or promises of manuscript inclusion.
+
+| Checkpoint | What it establishes | Proposed role if augmentation remains the story |
+|---|---|---|
+| M1 | Gaussian balanced lineup and population heterogeneity objective | Retain concise definitions; generalize observation model explicitly. |
+| M2 | Chance calibration and no target leakage | Retain as experimental foundation. |
+| M3 | Known-parameter oracle, Gaussian reduction and rendering bound | Central benchmark; general mixture likelihood and information comparison build directly on it. |
+| M4 | Threshold/rank representations, exact finite formulas | Keep selected exact formulas needed for examples and validation; move unused machinery to supplement. |
+| M5 | Strict Gaussian monotonicity | Retain as contrast with nonmonotonic mixture detection. |
+| M6 | Indexed-target collision ceiling | Retain concise feasibility caveat; occupancy proof supplementary if not central. |
+| M7 | Isotropic/fixed-shape frontier, unrestricted orthogonal unboundedness | Retain baseline and directional caveat; M12 explains why unboundedness can arise even along signal direction. |
+| M8 | Classification, Hotelling and matched Z benchmarks | Select only benchmarks relevant to comparison actually made. Classification and Hotelling need not be in main narrative. |
+| M9 | Fixed-panel local Gaussian selection limit and uniform convergence | Supporting asymptotic reference if sample-size effects remain central; otherwise separate note. |
+| M10 | Linear population frontier scaling | Useful baseline for composition versus sample-size effects, not automatically a main theorem. |
+| M11 | Relative efficiency, many-panel/high-detection limits, noncommutativity | Preserve in repository; probably omit detailed treatment from an augmentation-led manuscript unless it becomes necessary. |
+| M12 | Moment geometry, strict information loss, uniform recovery, finite counterexample to moment surrogate | Accepted mathematical checkpoint and potential core of the next scientific investigation; originality remains open. |
+
+A coherent provisional sequence is (i) define detectable structure and a calibrated oracle; (ii) establish the homogeneous Gaussian baseline and its monotone variance relationship; (iii) introduce organized population augmentation; (iv) demonstrate why the geometry and detectability of the augmented model cannot be inferred solely from the first two moments. Sample-size scaling is relevant only insofar as the scientific question requires it. No manuscript is being drafted; if later evidence makes the geometric structure uninformative or the contribution already known, change the story or defer it. Do not remove historical results from public notes merely to streamline a manuscript.
+
+## 8. Related literature and further decision
+
+The weak information comparison is classical, not an original theorem of this project: Blackwell, D. (1953), Equivalent Comparisons of Experiments, *Annals of Mathematical Statistics* 24(2), 265–272, https://doi.org/10.1214/aoms/1177729032; Torgersen, E. (1991), *Comparison of Statistical Experiments*. The common-shift experiment is also closely related to signal detection with discrete additive interference. A particularly relevant lead is Kwan and Leung (2002), *Optimal detection of a BPSK signal contaminated by interference and noise*; a later related result is *A new intuitive result for the BEP of a jointly optimal single cochannel interferer BPSK receiver*, https://doi.org/10.1109/GLOCOM.2005.1577863. These concern symbol/bit detection, not the balanced finite lineup experiment as stated here. Their abstracts already indicate that known strong interference and matched detectors are established topics. For $w=1/2$ the centered observation is exactly $W_i-v/2=G_i\delta/2+T_iv/2+\epsilon_i$, with independent equiprobable binary interference $T_i=2B_i-1$. This makes the connection to binary phase-shift keying (BPSK) with a discrete interferer mathematical rather than merely metaphorical. In particular, Rabiei, A. M. and Beaulieu, N. C. (2007), *An Analytical Expression for the BER of an Individually Optimal Single Cochannel Interferer BPSK Receiver*, IEEE Transactions on Communications 55(1), 60–63 (https://researchr.org/publication/RabieiB07), is closer to our marginal group decision than the jointly optimal receiver literature. See also Kwan and Leung (2002), https://doi.org/10.1109/lcomm.2002.1010862. The referee reports identify strong-interference recovery as an established mechanism; the specific balanced indexed decision experiment is distinct from independent bit detection. The bibliographic leads were checked, not a complete theorem-by-theorem equivalence. Do not claim the recovery phenomenon, approximate information recovery or geometry is new. Full-text comparison remains outstanding. Also retain the S01 lead on Huber mixture contamination and the Hope/Jöckel and modern permutation-test literature for M9–M11. The present result is a specific derivation for population augmentation and indexed lineup detectability, not a comprehensive novelty determination.
+
+## 9. Reconciliation and scientific disposition
+
+Both independent AI reviews accepted the principal mathematics subject to qualifications. The first independently reproduced the numerical constants and recommended precise scope for population composition, indexed success, heterogeneity increments, partial actual topology and the known-model recovery argument. The second independently confirmed the proofs and identified the planar restriction on the moment-region connectivity transition. These qualifications are incorporated above; no principal theorem, numerical reference or executable R chunk is replaced. The original candidate and accepted M1–M11 notes remain unchanged.
+
+The provisional narrative is a Gaussian benchmark followed by organized population heterogeneity and the contrast between moment geometry and actual recoverability. M9–M11 remain an accepted public research strand; their detailed asymptotic efficiency theory is not required for this narrative. Do not delete accepted research results to streamline a prospective manuscript. The geometry should be pursued when it reveals informative structure, not merely because a boundary or topology can be computed.
+
+The main unresolved scientific issue is whether recovery is accessible to an observer who does not know the mixture model. A moment-matched Gaussian population is NOT the same as a linear observer applied to mixture observations. A focused next scoping task should compare (i) the known-model oracle, (ii) a specified fixed directional score applied to the very same mixture lineups, and (iii) only if justified, a feasible observer learning or receiving component information. Use the same allocation protocol, target, data distribution and tie treatment; explicitly state each observer's information. Any claim of visual recognition requires a separately specified rendering and observer model or human evidence. A change in sample size or appending records is a different experiment.
+
+**Disposition:** reconciled M12 accepted by the researcher on December 15, 2026; next, a focused scientific decision on observer accessibility and the relevance of communications prior art. Do not automatically initiate C03, M13, new software, a new family of mixture models or manuscript drafting. A public mathematical checkpoint can preserve the accepted note without implying originality or completed computational validation. No repository modifications or paid API experiments were undertaken. The R chunk remains unexecuted here.

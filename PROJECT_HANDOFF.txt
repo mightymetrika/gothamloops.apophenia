@@ -142,3 +142,17 @@ Mathematical originality remains open.
 
 Next: scientific synthesis and selection of a focused research
 direction before additional implementation.
+
+2026-12-15 - M12 mathematical acceptance
+
+Researcher accepted reconciled M12 following two independent
+AI mathematical assessments. Originality remains open.
+
+Development milestone numbering is permanent. Future manuscripts
+will use independent numbering and a crosswalk to development
+results. Manuscript selection must not erase research history.
+
+See report/M12_ACCEPTANCE.md.
+
+Next: focused scientific assessment of observer accessibility.
+C03 and manuscript preparation remain deferred.
