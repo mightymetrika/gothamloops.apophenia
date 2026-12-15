@@ -119,3 +119,26 @@ between independent AI assessment and journal peer review.
 
 Next mathematical checkpoint: M9-M11, asymptotic detection,
 heterogeneity frontier scaling and comparative efficiency.
+
+2026-12-14 - C02 computational acceptance
+
+M9-M11 accepted by researcher following reconciliation of two
+independent AI mathematical assessments.
+
+C02 validated on Windows with R 4.6.0.
+487/487 test assertions passed, including 218 retained C01
+assertions and 269 new assertions.
+R CMD check: 0 errors, 0 warnings, 0 notes.
+Both mathematical and computational reports rendered.
+
+Reviewed evidence: C02-20261214-191648.
+Validated numerical CSV files retained in report/c02-results.
+See report/C02_results.md for scientific findings and limitations.
+
+Preserve narrative discipline: research notes may retain ancillary
+findings, but manuscript inclusion depends on the scientific story.
+No general joint-limit or monotonicity theorem is claimed.
+Mathematical originality remains open.
+
+Next: scientific synthesis and selection of a focused research
+direction before additional implementation.

@@ -1,0 +1,209 @@
+---
+title: "Asymptotic Gaussian Lineup Frontiers"
+subtitle: "Gotham Loops × Apophenia — mathematical checkpoint M9–M11 — reconciled revision 1"
+date: "December 14, 2026"
+output: html_document
+---
+
+## Status, provenance and scope
+
+Reconciled research note following two independent AI mathematical assessments returned on December 14, 2026. Both found the principal results sound; minor revisions and supplementary propositions are incorporated below. Researcher acceptance of this revision remains pending. This is not a manuscript, journal peer review, or claim of originality. The accepted M1–M8 note is `report/Canonical_Gaussian_Lineup_Frontier_M1-M8_Reconciled.Rmd`. C01 was computationally validated on R 4.6.0 (218 assertions, R CMD check with zero errors, warnings and notes) and published on December 14, 2026 at https://github.com/mightymetrika/gothamloops.apophenia, short commit `21dca5b`, according to the researcher's verified console transcript. This note does not modify that baseline. The research is open by default; preliminary and accepted results remain distinct.
+
+The objective is maximum attainable population within-group heterogeneity subject to a prescribed minimum detectability. Retain the signed, known-direction, known-covariance Gaussian numerical oracle, balanced group sizes, indexed target identification, and independent uniform decoys sampled with replacement from M1–M8. The same underlying observation vector is used in all panels. No new human or AI graphical observer model is assumed. No software implementation or paid API experiment is part of this checkpoint. Numerical illustrations below are reproducible base R code supplied for subsequent local execution, not evidence of R execution here. The two assessments agreed on the core results. The first independently reproduced the seven displayed numerical reference rows and suggested the supplementary mathematical results identified below. The second suggested notation and numerical refinements. Neither assessment constitutes journal peer review.
+
+Notation: $n$ is the number of observations per group, $m\ge2$ the number of panels, $\Delta>0$ the fixed Euclidean mean separation in the canonical two-dimensional isotropic model, $H=2\sigma^2$ the trace of the within-group covariance, and $d=\Delta/\sigma$ the Mahalanobis separation. Thus $Hd^2=2\Delta^2$. Write $\Phi,\phi$ for the standard normal CDF and density, $\bar\Phi=1-\Phi$, and $z_u=\Phi^{-1}(u)$. The accepted $Q^*_{n,m}(d)$ is the optimal indexed lineup success probability. M5–M7 establish continuity, strict increase in $d$, chance baseline $1/m$, upper limit $q_{\max}(n,m)=\frac{K_n}{m}[1-(1-1/K_n)^m]$ with $K_n={2n\choose n}$, and the unique finite positive frontier for thresholds strictly between these boundaries.
+
+## M9. Fixed-panel local-alternative limit
+
+Set $a=d\sqrt{n/2}$, so $d_n=\sqrt{2/n}\,a$. This equals the earlier parameterization $d_n=c/\sqrt n$ with $c=\sqrt2a$. Define $P_{n,m}(a)=Q^*_{n,m}(\sqrt{2/n}\,a)$ for $a\ge0$.
+
+**Theorem M9.** For fixed integer $m\ge2$ and fixed $a\ge0$,
+
+$$P_{n,m}(a)\longrightarrow P_m(a):=\Pr(a+Z_0>\max_{1\le j<m}Z_j)=\int_{\mathbb R}\phi(z)\Phi(z+a)^{m-1}\,dz,$$
+
+where $Z_0,\ldots,Z_{m-1}$ in the limiting expression are independent standard normals. $P_m$ is continuous and strictly increasing on $[0,\infty)$, with $P_m(0)=1/m$ and limit one as $a\to\infty$. The convergence is uniform on the entire nonnegative half-line (including every compact interval).
+
+**Proof.** By exchangeability of panel positions fix the genuine index at zero. By coordinate permutation invariance fix any balanced genuine allocation $g_n$ (this does not change success). Let $b_0=g_n$ and independently sample $b_1,\ldots,b_{m-1}$ uniformly from $\mathcal A_n=\{b\in\{-1,1\}^{2n}:\mathbf 1^\mathsf Tb=0\}$. Set $N=2n$. Under the M3 standardized experiment, $Y=d_n g_n/2+\varepsilon$, with $\varepsilon\sim N_N(0,I_N)$ independent of the allocations. Define $W_j=b_j^\mathsf TY/\sqrt N$ and the random Gram matrix $R_{j\ell}=b_j^\mathsf Tb_\ell/N$. Conditional on all allocations,
+
+$$W\sim N_m(a R_{\cdot 0},R).$$
+
+This notation permits singular covariance, including duplicated panels. The factor follows from $d_n\sqrt N/2=a$. Diagonal entries of $R$ are one.
+
+For a uniform balanced $b$, $E b_i=0$, $E b_i^2=1$, and for $i\ne k$, $E b_ib_k=-1/(N-1)$ by balance and exchangeability. Thus for any fixed balanced $u$,
+
+$$E(u^\mathsf Tb/N)=0,\qquad E[(u^\mathsf Tb/N)^2]=\frac{N+N/(N-1)}{N^2}=\frac1{N-1}.$$
+
+Here $\sum_{i\ne k}u_iu_k=-N$. For two different decoys apply the same identity conditional on either allocation. Hence every off-diagonal entry of $R$ converges to zero in probability by Chebyshev, and because $m$ is fixed a finite union bound gives $R\to I_m$ in probability. No independence among the entries of $R$ is needed. This argument would also apply with a randomly generated genuine allocation.
+
+**Supplement (first referee): exact Gram matrix identity.** Summing the off-diagonal second moments gives
+
+$$E\|R-I_m\|_F^2=\frac{m(m-1)}{2n-1}.$$
+
+For fixed $m$ this yields mean-square convergence in Frobenius norm and convergence in probability in operator norm, since the latter is at most the Frobenius norm. The identity also holds for varying $m=m_n$, so $m_n=o(\sqrt n)$ is sufficient for $\|R-I_{m_n}\|_F\to0$ in probability by Markov's inequality. This last statement is a Gram matrix result only, not a simultaneous detection or inverse frontier theorem.
+
+For each fixed $t\in\mathbb R^m$ the conditional characteristic function of $W$ equals $\exp\{i a t^\mathsf TR_{\cdot0}-t^\mathsf TRt/2\}$. Its modulus is at most one. Convergence in probability and boundedness imply convergence of its expectation to $\exp\{ia t_0-\|t\|^2/2\}$. By the characteristic function continuity theorem, $W\Rightarrow(a+Z_0,Z_1,\ldots,Z_{m-1})$.
+
+For $a>0$ the optimal rule selects the largest signed score with uniform tie breaking. At $a=0$ this fixed score rule is also Bayes optimal by M2–M3. The success probability is bounded below by $\Pr(W_0>\max_{j>0}W_j)$ and above by $\Pr(W_0\ge\max_{j>0}W_j)$. The boundary of both events is contained in a finite union of equality hyperplanes with probability zero under the limiting nondegenerate normal law. Both probabilities converge to the same limit by weak convergence. This handles duplicates without treating finite-sample scores as independent. Conditioning on $Z_0$ gives the integral.
+
+Continuity follows by dominated convergence. Strict increase follows because for each finite $z$ the function $\Phi(z+a)^{m-1}$ is strictly increasing. Exchangeability at $a=0$ gives $1/m$; equivalently substitute $u=\Phi(z)$ in the integral. Dominated convergence gives the upper limit one. Uniform convergence on $[0,A]$ follows from the nondecreasing property of $P_{n,m}$ (M5), pointwise convergence, and continuity of $P_m$: partition the interval so the increment of $P_m$ across each subinterval is less than any prescribed $\epsilon>0$; at the finitely many partition points the errors are eventually less than $\epsilon$; monotonicity sandwiches the intermediate errors within $2\epsilon$.
+
+**Global uniform convergence (first referee).** Choose $A$ so that $P_m(A)>1-\epsilon$. Eventually $P_{n,m}(A)>1-2\epsilon$ by pointwise convergence. For every $a\ge A$, monotonicity and the bound by one imply both curves lie in $[1-2\epsilon,1]$, so their difference is at most $2\epsilon$. Together with the compact argument, this proves $\sup_{a\ge0}|P_{n,m}(a)-P_m(a)|\to0$. This is absolute probability error, not relative accuracy of vanishing failure probabilities or an inverse theorem at moving thresholds. $\square$
+
+**Supplement (first referee): derivative.** Differentiation under the integral is justified by the integrable bound $(m-1)\phi(z)/\sqrt{2\pi}$ for fixed $m$. Thus
+
+$$P_m'(a)=(m-1)\int_{\mathbb R}\phi(z)\phi(z+a)\Phi(z+a)^{m-2}\,dz>0$$
+
+for finite $a$. The inverse derivative on interior thresholds is $da_{m,\tau}/d\tau=1/P_m'(a_{m,\tau})$.
+
+**Exact consistency check for two panels.** M4 gives $Q^*_{n,2}(d)=E\Phi(d\sqrt{J_n/2})$, where $J_n$ is the exchange count, with mass ${n\choose k}^2/{2n\choose n}$ at $k$ (reserve $K_n$ for the allocation-space cardinality). It has mean $n/2$ and variance $n^2/[4(2n-1)]$ by the hypergeometric law. Thus $J_n/n\to1/2$ in probability. Substituting $d_n=\sqrt{2/n}\,a$ gives the limit $\Phi(a/\sqrt2)$. Independently, the limiting Gaussian difference $Z_1-Z_0\sim N(0,2)$ yields the same result.
+
+## M10. Inverse limit and linear growth of the population frontier
+
+**Theorem M10.** Fix $m\ge2$, $\Delta>0$ and $1/m<\tau<1$. There exists a unique $a_{m,\tau}>0$ satisfying $P_m(a_{m,\tau})=\tau$. The finite-sample frontier is feasible for all sufficiently large $n$, and
+
+$$\lim_{n\to\infty}\frac{H^*_{n,m}(\tau)}{n\Delta^2}=\frac1{a_{m,\tau}^2}.$$
+
+**Proof.** Existence and uniqueness follow from M9. For fixed $m$, $K_n\to\infty$ and the M6 ceiling tends to one (e.g. use the finite geometric sum $m^{-1}\sum_{j=0}^{m-1}(1-1/K_n)^j$). Thus eventually $1/m<\tau<q_{\max}(n,m)$ and the M7 inverse exists. Denote it on the local scale by $a_{n,m,\tau}=\sqrt{n/2}\,d_{n,m,\tau}$. For any $0<\epsilon<a_{m,\tau}$, strict monotonicity gives $P_m(a_{m,\tau}-\epsilon)<\tau<P_m(a_{m,\tau}+\epsilon)$. Pointwise convergence at these two fixed arguments gives the same strict inequalities for $P_{n,m}$ for all sufficiently large $n$. Its unique inverse is between the arguments. Hence $a_{n,m,\tau}\to a_{m,\tau}$. Since $H^*=2\Delta^2/d_{n,m,\tau}^2=n\Delta^2/a_{n,m,\tau}^2$, continuity of $x\mapsto1/x^2$ at the positive limit proves the claim. $\square$
+
+The statement is asymptotic equivalence, not exact linearity or monotonicity in integer $n$. It does not establish a rate. Fixed measurement scales, fixed mean contrast and isotropic covariance are essential to the interpretation. This is not a realized-data or sequential update theorem. The fixed-shape family of M7 likewise has $H^*/n\to \operatorname{tr}(\Sigma_0)\delta^\mathsf T\Sigma_0^{-1}\delta/(2a_{m,\tau}^2)$, by substituting $d^2=2a^2/n$ into its frontier formula. The unrestricted positive definite covariance problem remains unbounded whenever feasible in dimension at least two, by the orthogonal variance counterexample of M7.
+
+**Feasibility and interpretation.** For finite $n,m$, $\tau\le1/m$ gives an unbounded frontier; $1/m<\tau<q_{\max}(n,m)$ gives a positive finite attained frontier; $\tau\ge q_{\max}(n,m)$ is infeasible (not a zero frontier). In the limiting experiment the corresponding boundaries are $1/m$ and $1$. M10 applies only to a fixed interior $1/m<\tau<1$, eventually feasible as $n$ increases. At the frontier $d_{n,m,\tau}\sim \sqrt{2/n}\,a_{m,\tau}$ and $\sigma^*\sim\Delta\sqrt n/(\sqrt2 a_{m,\tau})$. The variance grows linearly asymptotically while the standard deviation grows as $\sqrt n$; the raw mean contrast is fixed.
+
+## M11. Comparative asymptotic heterogeneity efficiency
+
+Compare to the directional Z test of M8 at matched size $\alpha=1/m$, with known covariance at each point of the family. Its power on the local scale is $\pi_m(a)=\Phi(a-z_{1-1/m})$ and its exact heterogeneity frontier is $H^*_{Z,n,m}(\tau)=n\Delta^2/(z_{1-1/m}+z_\tau)^2$. Define the asymptotic *frontier ratio* (not computational efficiency or a general statistical efficiency definition)
+
+$$\rho_m(\tau)=\lim_{n\to\infty}\frac{H^*_{n,m}(\tau)}{H^*_{Z,n,m}(\tau)}=\left(\frac{z_{1-1/m}+z_\tau}{a_{m,\tau}}\right)^2.$$
+
+**Proposition M11a (strict loss at fixed panel count).** $0<\rho_m(\tau)<1$ for $m\ge2$ and $1/m<\tau<1$.
+
+**Proof.** On observing $U\sim N(a,1)$, the limiting lineup competition is a randomized test with conditional rejection probability $f(U)=\Phi(U)^{m-1}$. Indeed the remaining scores are independent $N(0,1)$ draws. Its null size is $E_0 f(U)=1/m$ and its power is $P_m(a)$. For each $a>0$, the unique (up to null sets) Neyman–Pearson test of $N(0,1)$ versus $N(a,1)$ with that size rejects above $z_{1-1/m}$. Since $0<f(u)<1$ for every finite $u$, it differs on a set of positive null probability from the indicator test. Strict Neyman–Pearson optimality gives $P_m(a)<\pi_m(a)$ for every $a>0$. This strict statement cannot be obtained merely by taking limits of strict finite-sample inequalities. Inverting yields $a_{m,\tau}>z_{1-1/m}+z_\tau>0$ and the proposition. $\square$
+
+**Corollary (two panels, limiting experiment).** $P_2(a)=\Phi(a/\sqrt2)$, so $a_{2,\tau}=\sqrt2 z_\tau$ and $\rho_2(\tau)=1/2$ identically for $1/2<\tau<1$. This is exact for the limiting experiment, not for finite $n$.
+
+**Supplement (first referee): finite-sample two-panel bound.** For $a>0$, the function $h_a(x)=\Phi(a\sqrt x)$ on $[0,\infty)$ is continuous and strictly concave: for $x>0$,
+
+$$h_a''(x)=-\frac{a\phi(a\sqrt x)}{4x^{3/2}}(1+a^2x)<0.$$
+
+Strict concavity extends to zero by continuity. The exchange count $J_n$ is nondegenerate for each finite $n\ge1$, with $E[J_n/n]=1/2$. Hence strict Jensen's inequality yields $P_{n,2}(a)=E[h_a(J_n/n)]<h_a(1/2)=P_2(a)$. At every feasible interior threshold $1/2<\tau<q_{\max}(n,2)$, inversion gives $a_{n,2,\tau}>\sqrt2 z_\tau$, so
+
+$$\frac{H^*_{n,2}(\tau)}{H^*_{Z,n,2}(\tau)}=\frac{z_\tau^2}{a_{n,2,\tau}^2}<\frac12.$$
+
+For fixed $1/2<\tau<1$ this ratio converges to one-half from below by M10, without an assertion of monotonicity in $n$. The bound is not generalized to other panel counts.
+
+**Proposition M11b (many panels, fixed target detection).** For any fixed $0<\tau<1$, along integers $m\to\infty$ (with $m>1/\tau$),
+
+$$a_{m,\tau}=z_{1-1/m}+z_\tau+o(1),\qquad \rho_m(\tau)\to1.$$
+
+**Proof.** Put $b_m=z_{1-1/m}$ and $M_{m-1}=\max_{1\le j<m}Z_j$. Then $b_m\to\infty$ and $\bar\Phi(b_m)=1/m$. For any fixed $\epsilon>0$, the elementary Gaussian tail ratio inequalities for $b>\epsilon$ are
+
+$$\frac{\bar\Phi(b+\epsilon)}{\bar\Phi(b)}\le e^{-b\epsilon-\epsilon^2/2},\qquad \frac{\bar\Phi(b-\epsilon)}{\bar\Phi(b)}\ge e^{b\epsilon-\epsilon^2/2}.$$
+
+They follow by shifting the variable of integration by $+\epsilon$ or $-\epsilon$ and comparing normal densities on $[b,\infty)$. The union bound gives $\Pr(M_{m-1}>b_m+\epsilon)\le (m-1)\bar\Phi(b_m+\epsilon)\to0$. Also $\Pr(M_{m-1}\le b_m-\epsilon)\le \exp\{-(m-1)\bar\Phi(b_m-\epsilon)\}\to0$. Hence $M_{m-1}-b_m\to0$ in probability. For fixed real $s$,
+
+$$P_m(b_m+s)=E\Phi(b_m+s-M_{m-1})\to\Phi(s)$$
+
+by bounded continuity. For large $m$, both $b_m+z_\tau\pm\epsilon$ are positive. Applying the same two-sided inverse sandwich as M10 establishes $a_{m,\tau}-b_m\to z_\tau$. The ratio converges to one since $b_m+z_\tau\to\infty$. $\square$
+
+The ordering of limits matters: first $n\to\infty$ with fixed $m$, then $m\to\infty$. This is not a proof for $m=m_n$ growing with $n$. In addition, the normal quantile asymptotic $b_m\sim\sqrt{2\log m}$ and M11b imply $1/a_{m,\tau}^2\sim1/(2\log m)$ as $m\to\infty$ (first referee's supplementary result). Thus $\lim_{m\to\infty}2\log m\,[\lim_{n\to\infty}H^*_{n,m}(\tau)/(n\Delta^2)]=1$, with fixed interior $\tau$ and eventual feasibility. Although relative efficiency improves in the limit, the absolute normalized heterogeneity frontier shrinks because matched test size $1/m$ decreases. No monotonicity of $\rho_m$ in $m$ is claimed.
+
+**Proposition M11c (high detection threshold, fixed panel count).** For each fixed $m\ge2$,
+
+$$\lim_{\tau\uparrow1}\rho_m(\tau)=\tfrac12.$$
+
+**Proof.** The failure event is the union of $m-1$ events $Z_j-Z_0\ge a$. Each marginal difference is $N(0,2)$; the differences are dependent but the lower bound by one event and the union bound give
+
+$$\bar\Phi(a/\sqrt2)\le 1-P_m(a)\le (m-1)\bar\Phi(a/\sqrt2).$$
+
+At $a=a_{m,\tau}$ this implies $\sqrt2 z_\tau\le a_{m,\tau}\le \sqrt2 z_{1-(1-\tau)/(m-1)}$. For $r\downarrow0$ and fixed $B\ge1$, $z_{1-r/B}/z_{1-r}\to1$, by the standard Gaussian Mills bounds (or $\log\bar\Phi(x)=-x^2/2+O(\log x)$). Therefore $a_{m,\tau}/(\sqrt2 z_\tau)\to1$. The matched Z-test numerator $z_{1-1/m}+z_\tau$ is asymptotic to $z_\tau$ for fixed $m$, proving the limit. $\square$
+
+**Consequence: noncommuting limits.** The two iterated limits of $\rho_m(\tau)$ differ: taking $m\to\infty$ first then $\tau\uparrow1$ gives one, while taking $\tau\uparrow1$ first then $m\to\infty$ gives one-half. Both are statements about the already defined $n\to\infty$ frontier ratio. Let $r_{n,m}(\tau)=H^*_{n,m}(\tau)/H^*_{Z,n,m}(\tau)$ whenever the frontier is positive and finite. Explicitly,
+
+$$\lim_{\tau\uparrow1}\lim_{m\to\infty}\lim_{n\to\infty}r_{n,m}(\tau)=1,\qquad
+\lim_{m\to\infty}\lim_{\tau\uparrow1}\lim_{n\to\infty}r_{n,m}(\tau)=\tfrac12.$$
+
+The unequal iterated limits rule out a path-independent joint limit of $\rho_m(\tau)$ as $m\to\infty$ and $\tau\uparrow1$ within the admissible domain. They do not characterize limits along particular joint sequences, establish monotonicity in either parameter, or justify simultaneous limits involving finite-sample ratios.
+
+**Feasibility obstructions (first referee).** At fixed $n$, $q_{\max}(n,m)\le K_n/m\to0$ as $m\to\infty$; a fixed positive detection requirement eventually becomes infeasible. At fixed finite $n,m$, $q_{\max}(n,m)<1$, preventing arbitrarily high feasible thresholds. For sequences with $m_n/K_n\to c\in(0,\infty)$, the exact ceiling gives
+
+$$q_{\max}(n,m_n)\to\frac{1-e^{-c}}c,$$
+
+since $(1-1/K_n)^{m_n}\to e^{-c}$. If $m_n/K_n\to\infty$, the bound $K_n/m_n$ gives limit zero; if $m_n/K_n\to0$, the geometric sum and Bernoulli inequality give limit one (the deficit is at most $(m_n-1)/(2K_n)$). These ceiling statements are not simultaneous detection or inverse convergence results.
+
+## Numerical illustrations (not proof)
+
+The following base R chunk evaluates the limiting function using quadrature and inverts it using a bracketed scalar root. The mathematical inverse brackets below replace the original arbitrary search ceiling. From M11a and the marginal/union bounds in M11c, for every $m\ge2$ and $1/m<\tau<1$,
+
+$$\max\{b_m+z_\tau,\sqrt2 z_\tau\}\le a_{m,\tau}\le\sqrt2 z_{1-(1-\tau)/(m-1)},\qquad b_m=z_{1-1/m}.$$
+
+The lower bound is positive even when $\tau\le1/2$ because $b_m+z_\tau>0$. For two panels use the exact inverse. Use an upper-tail normal quantile for the upper bracket so the small tail probability is not subtracted from one. The direct failure integral
+
+$$1-P_m(a)=\int\phi(z)\{-\operatorname{expm1}[(m-1)\log\Phi(z+a)]\}\,dz$$
+
+avoids subtraction of nearly equal probabilities. The code chooses power or failure according to the target and splits integration at zero and at the approximate transition $b_m-a$. The latter is a numerical safeguard, not a claim about where the integrand's maximum lies. Fixed tolerances are for the displayed reference grid only; C02 must explicitly test precision, endpoint sign and error handling before supporting extreme inputs. No package functions are changed. Independently evaluated SciPy quadrature values for $\tau=.8$ are shown below; R code has not been executed in the assistant environment.
+
+| m | a | H*/(n Delta^2), limiting | Frontier ratio |
+|---:|---:|---:|---:|
+| 2 | 1.19023216 | 0.70588936 | 0.50000000 |
+| 3 | 1.65241292 | 0.36623752 | 0.59289122 |
+| 5 | 2.05279663 | 0.23730569 | 0.67235944 |
+| 9 | 2.40492848 | 0.17290027 | 0.73533150 |
+| 20 | 2.79208688 | 0.12827504 | 0.79306775 |
+| 100 | 3.41647881 | 0.08567272 | 0.85981380 |
+| 1000 | 4.13069980 | 0.05860744 | 0.90604005 |
+
+```{r asymptotic-reference}
+limiting_probability <- function(a, m, failure = FALSE) {
+  if (a == 0) return(if (failure) 1 - 1/m else 1/m)
+  if (m == 2) return(pnorm(a / sqrt(2), lower.tail = !failure))
+  integrand <- function(z) {
+    log_win <- (m - 1) * pnorm(z + a, log.p = TRUE)
+    dnorm(z) * (if (failure) -expm1(log_win) else exp(log_win))
+  }
+  cuts <- sort(unique(c(-Inf, 0, qnorm(1/m, lower.tail = FALSE) - a, Inf)))
+  sum(vapply(seq_len(length(cuts) - 1L), function(i) {
+    integrate(integrand, lower = cuts[i], upper = cuts[i+1L],
+              rel.tol = 1e-10, abs.tol = 1e-13,
+              subdivisions = 1000L)$value
+  }, numeric(1)))
+}
+limiting_inverse <- function(m, tau) {
+  stopifnot(m >= 2, tau > 1/m, tau < 1)
+  if (m == 2) return(sqrt(2) * qnorm(tau))
+  lo <- max(qnorm(1/m, lower.tail = FALSE) + qnorm(tau), sqrt(2)*qnorm(tau))
+  hi <- sqrt(2)*qnorm((1-tau)/(m-1), lower.tail = FALSE)
+  # Mathematically guaranteed bracket; fail rather than silently return a
+  # spurious root if floating-point quadrature does not resolve its signs.
+  f <- if (tau > .5) {
+    function(a) (1-tau) - limiting_probability(a, m, failure = TRUE)
+  } else {
+    function(a) limiting_probability(a, m) - tau
+  }
+  uniroot(f, interval = c(lo, hi), tol = 1e-10)$root
+}
+grid <- expand.grid(m = c(2, 3, 5, 9, 20, 100, 1000),
+                    tau = c(.65, .8, .95))
+grid$a <- mapply(limiting_inverse, grid$m, grid$tau)
+grid$normalized_frontier <- 1 / grid$a^2
+grid$ratio <- ((qnorm(1 / grid$m, lower.tail = FALSE) + qnorm(grid$tau)) / grid$a)^2
+stopifnot(all(grid$ratio > 0), all(grid$ratio < 1),
+          max(abs(grid$ratio[grid$m == 2] - .5)) < 1e-8)
+print(grid, digits = 8, row.names = FALSE)
+```
+
+At $m=9,\tau=.8$, the limiting coefficient is approximately 0.17290027. The C01 separate 95% finite-sample brackets for $H^*/(n\Delta^2)$ were approximately [0.1270, 0.1515], [0.1449, 0.1731], and [0.1463, 0.1852] for $n=5,10,30$. These are not joint confidence intervals, nor must a finite-sample interval cover the limiting coefficient. They are useful comparison points, not evidence of a convergence rate.
+
+## Literature and outstanding questions
+
+The limiting independent-normal selection probability has a classical antecedent in normal ranking and selection (Bechhofer, 1954). The finite randomized permutation test is connected to Hemerik and Goeman (2018), already referenced in M1–M8. Graphical lineup and conventional power comparisons predate the present work (Buja et al., 2009; Majumder et al., 2013). We make no claim of originality for the integral, Gaussian maximum concentration, Neyman–Pearson argument or elementary inversion. A dedicated search remains necessary for prior treatments of the finite-to-limit permutation experiment, heterogeneity objective and comparative frontier limits, particularly sample-size inflation or power efficiency in finite Monte Carlo tests. Re-expressing a known sample-size result as a variance frontier does not by itself establish novelty. This note uses those standard mathematical ingredients for the particular accepted Gotham Loops research question.
+
+- Bechhofer, R. E. (1954). A Single-Sample Multiple Decision Procedure for Ranking Means of Normal Populations with Known Variances. *Annals of Mathematical Statistics*, 25(1), 16–39. https://doi.org/10.1214/aoms/1177728845
+- Hemerik, J., and Goeman, J. (2018). Exact testing with random permutations. *TEST*, 27, 811–825. https://doi.org/10.1007/s11749-017-0571-1
+- Buja et al. (2009). Statistical inference for exploratory data analysis and model diagnostics. https://doi.org/10.1098/rsta.2009.0120
+- Majumder, M., Hofmann, H., and Cook, D. (2013). Validation of visual statistical inference, applied to linear models. https://doi.org/10.1080/01621459.2013.808157
+
+## Reconciliation record and C02 acceptance specification
+
+Both referee assessments validated M9–M11. This revision incorporates the required wording and scope corrections, disambiguates the exchange count, includes all six supplementary mathematical results from the first referee, and replaces the illustrative inverse bracket with the analytic bracket and stable failure integral. The first referee also supplied a direct strict Neyman–Pearson argument: with $g(u)=1\{u>b_m\}$ and likelihood ratio $L_a(u)$, the difference in power is $E_0[(g(U)-f(U))(L_a(U)-L_a(b_m))]>0$, since the two factors have the same strict sign away from the boundary. This corroborates M11a. The first referee independently reproduced the seven displayed numerical rows, but did not independently rerun C01 simulations. The second referee confirmed all principal results. The revised illustrative R chunk remains unexecuted in this environment.
+
+C02 should check exact chance and two-panel probabilities, the exact limiting one-half ratio, the strict finite-sample two-panel bound, monotonicity of detection, inversion residuals and brackets, matched Z-test dominance, the reference numerical table, distinct frontier feasibility states, and separate fixed-threshold many-panel and fixed-panel high-detectability sequences. Include the Gram identity as a mathematical reference and treat Monte Carlo checks as stochastic evidence, not deterministic equalities. No claimed monotonicity of the frontier ratio in either parameter, finite-sample frontier monotonicity in $n$, rate of convergence or simultaneous asymptotic formula is an acceptance condition. C02 is pending researcher acceptance of this reconciled note; no package implementation is included. Rates of convergence, simultaneous growth of panel count and sample size, monotonicity of the frontier ratio, unknown signal orientation, directional covariance restrictions, realized-data optimization and batch/sequence effects are not resolved by this note. No repository modifications or R simulations have been made for this mathematical checkpoint.

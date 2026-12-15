@@ -1,0 +1,33 @@
+# Run from the package root. Does not commit, push, install or overwrite C01 evidence.
+required <- c("roxygen2","pkgload","testthat","rmarkdown","knitr","rcmdcheck")
+missing <- required[!vapply(required,requireNamespace,logical(1),quietly=TRUE)]
+if (length(missing)) stop("Missing validation dependencies: ",paste(missing,collapse=", "))
+if (!file.exists("DESCRIPTION") || read.dcf("DESCRIPTION",fields="Package")[1,1]!="gothamloops.apophenia") stop("Run from package root.")
+if (!rmarkdown::pandoc_available()) stop("Pandoc required.")
+root <- normalizePath(".",winslash="/",mustWork=TRUE)
+base <- file.path(root,"validation-output")
+dir.create(base,showWarnings=FALSE)
+out <- file.path(base,paste0("C02-",format(Sys.time(),"%Y%m%d-%H%M%S")))
+if (dir.exists(out)) stop("Evidence directory already exists.")
+stopifnot(dir.create(out))
+out <- normalizePath(out,winslash="/",mustWork=TRUE)
+cat("C02 evidence directory:",out,"\n")
+roxygen2::roxygenise(root)
+pkgload::load_all(root,quiet=TRUE)
+results <- testthat::test_local(root,reporter="summary",stop_on_failure=TRUE,stop_on_warning=TRUE)
+tab <- as.data.frame(results)
+write.csv(tab[,c("file","test","nb","failed","skipped","error","warning","passed")],file.path(out,"test_results.csv"),row.names=FALSE)
+if (any(tab$failed>0 | tab$skipped | tab$error | tab$warning>0)) stop("Tests did not all pass without skips or warnings.")
+# Render both the mathematical note's independent illustrative code and C02 report.
+for (name in c("Gaussian_Lineup_Asymptotics_M9-M11_Reconciled.Rmd","C02_validation.Rmd")) {
+  args <- list(input=file.path(root,"report",name),output_dir=out,envir=new.env(parent=globalenv()),quiet=FALSE)
+  if (name=="C02_validation.Rmd") args$params <- list(output_dir=out)
+  do.call(rmarkdown::render,args)
+}
+check <- rcmdcheck::rcmdcheck(root,args="--no-manual",check_dir=file.path(out,"check"),error_on="never")
+writeLines(capture.output(print(check)),file.path(out,"rcmdcheck_summary.txt"))
+if (length(check$errors)||length(check$warnings)||length(check$notes)) stop("R CMD check not clean; see evidence.")
+paths <- sort(c("DESCRIPTION","NAMESPACE",list.files("R",full.names=TRUE),list.files("man",full.names=TRUE),list.files("tests",full.names=TRUE,recursive=TRUE),"report/C02_validation.Rmd","report/Gaussian_Lineup_Asymptotics_M9-M11_Reconciled.Rmd","scripts/validate-c02.R"))
+write.csv(data.frame(path=paths,md5=unname(tools::md5sum(paths))),file.path(out,"source_md5.csv"),row.names=FALSE)
+writeLines(c("C02 VALIDATION PASSED",paste("R:",R.version.string),paste("Passed assertions:",sum(tab$passed)),"All tests and numerical assertions passed; R CMD check returned 0 errors, 0 warnings, 0 notes."),file.path(out,"C02_STATUS.txt"))
+cat("C02 VALIDATION PASSED\nEvidence:",out,"\n")

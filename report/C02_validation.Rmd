@@ -1,0 +1,124 @@
+---
+title: "C02: Asymptotic Gaussian Lineup Frontiers"
+date: "`r Sys.Date()`"
+output: html_document
+params:
+  output_dir: "validation-output"
+---
+
+Research checkpoint, not a manuscript or novelty claim. The researcher accepted reconciled M9–M11 on December 14, 2026. C02 preserves the C01 experiment: balanced allocations, signed known-direction Gaussian oracle, common observations, independent decoys with replacement. We investigate three related questions: sample-size scaling, the relative heterogeneity cost of a lineup, and how the panel count and detectability requirement alter that cost. Auxiliary results remain available in the accepted mathematical note. Numerical plots do not prove asymptotic theorems or monotonicity. No paid API, real participants or graphical observers are involved.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=TRUE, message=FALSE, warning=TRUE, fig.width=7, fig.height=4.5)
+library(gothamloops.apophenia)
+out <- normalizePath(params$output_dir,winslash="/",mustWork=TRUE)
+RNGkind("Mersenne-Twister","Inversion","Rejection")
+save_table <- function(x,name) write.csv(x,file.path(out,paste0(name,".csv")),row.names=FALSE)
+frontier_row <- function(m,tau) {
+  f <- lineup_limit_frontier(m,tau)
+  data.frame(m=m,tau=tau,a=f$a,normalized_frontier=f$normalized_frontier,
+             z_frontier=f$z_frontier,ratio=f$ratio,residual=f$residual,
+             a_lower=unname(f$bracket[1]),a_upper=unname(f$bracket[2]))
+}
+```
+
+## 1. Sample-size scaling
+
+The exact two-panel formula gives an especially transparent finite-sample comparison. Infeasible thresholds are explicitly labeled. The normalized frontier is $H^*/(n\Delta^2)$; all computations below use $\Delta=2$. The exact limiting coefficient for two panels is $1/(2z_\tau^2)$.
+
+```{r exact}
+rows <- list()
+for (tau in c(.65,.8)) for (n in c(1,2,5,10,30,100,300,1000)) {
+  f <- lineup_frontier_exact(n,2,tau,Delta=2)
+  lim <- lineup_limit_frontier(2,tau)
+  ratio <- f$H/(4*n/qnorm(tau)^2)
+  if (f$status=="finite") stopifnot(ratio<.5)
+  rows[[length(rows)+1L]] <- data.frame(n=n,m=2,tau=tau,status=f$status,
+    normalized_frontier=f$H/(4*n),ratio=ratio,limit=lim$normalized_frontier)
+}
+exact <- do.call(rbind,rows)
+save_table(exact,"finite_two_panel")
+knitr::kable(exact,digits=6)
+plot(exact$n,exact$ratio,log="x",pch=19, col=ifelse(exact$tau==.65,1,4),
+     ylim=c(0,.55),xlab="Observations per group",ylab="Lineup / Z frontier")
+abline(h=.5,lty=2); legend("bottomright",c("tau = 0.65","tau = 0.80","Limit"),col=c(1,4,1),pch=c(19,19,NA),lty=c(NA,NA,2),bty="n")
+```
+
+For nine panels the finite-sample curve uses the C01 common-random-number threshold estimator. A fixed local-signal grid is chosen from the theoretical limiting inverse, not the simulated data. Five independent runs (different seeds) use 10,000 replicates each. Hoeffding plus a union bound provides separate 95% simultaneous coverage over each grid. Across sample sizes these are not joint 95% intervals. A bracket need not contain the asymptotic coefficient; the finite-sample frontier is its estimand. No monotonicity in sample size is imposed.
+
+```{r nine-panel}
+m <- 9; tau <- .8; Delta <- 2; reps <- 10000L
+lim <- lineup_limit_frontier(m,tau)
+a_grid <- sort(unique(c(seq(0,4.5,length.out=91),lim$a)))
+limit_curve <- lineup_limit_probability(a_grid,m)
+curves <- brackets <- list()
+ns <- c(5,10,30,100,300)
+for (i in seq_along(ns)) {
+  n <- ns[i]; set.seed(6200+i)
+  draws <- simulate_lineup_thresholds(n,m,reps)
+  b <- lineup_frontier_bracket(draws,a_grid*sqrt(2/n),tau,Delta,level=.95)
+  stopifnot(b$status %in% c("bracketed","partial","unresolved"))
+  curves[[i]] <- data.frame(n=n,m=m,a=a_grid,b$curve,limit=limit_curve)
+  brackets[[i]] <- data.frame(n=n,m=m,tau=tau,reps=reps,status=b$status,
+     lower=unname(b$H_interval[1])/(n*Delta^2),upper=unname(b$H_interval[2])/(n*Delta^2),
+     limit=lim$normalized_frontier,level=b$level,radius=b$radius)
+}
+curves <- do.call(rbind,curves); brackets <- do.call(rbind,brackets)
+save_table(curves,"finite_detection_curves"); save_table(brackets,"finite_frontier_brackets")
+knitr::kable(brackets,digits=6)
+plot(a_grid,limit_curve,type="l",lwd=2,xlab="Local signal a",ylab="Detection probability",ylim=c(0,1))
+for (i in seq_along(ns)) with(subset(curves,n==ns[i]),lines(a,estimate,col=i+1,lty=2))
+legend("bottomright",c("Limiting curve",paste("n =",ns)),col=c(1,seq_along(ns)+1),lty=c(1,rep(2,length(ns))),bty="n")
+if (all(is.finite(brackets$lower)) && all(is.finite(brackets$upper))) {
+  plot(brackets$n,brackets$lower,type="n",log="x",ylim=range(brackets$lower,brackets$upper,brackets$limit),
+       xlab="Observations per group",ylab="Normalized heterogeneity frontier")
+  segments(brackets$n,brackets$lower,brackets$n,brackets$upper,lwd=3)
+  abline(h=lim$normalized_frontier,lty=2)
+}
+```
+
+## 2. Relative frontier cost
+
+Compare the asymptotic lineup frontier with the directional Z frontier at matched size $1/m$. These are deterministic numerical inversions, not simulated power. Strict dominance and exact two-panel ratio are mathematical acceptance conditions. The other tabulated values provide reproducible reference comparisons.
+
+```{r comparative}
+grid <- expand.grid(m=c(2,3,5,9,20,100,1000),tau=c(.65,.8,.95))
+tab <- do.call(rbind,lapply(seq_len(nrow(grid)),function(i) frontier_row(grid$m[i],grid$tau[i])))
+stopifnot(all(tab$ratio>0 & tab$ratio<1),max(abs(tab$ratio[tab$m==2]-.5))<1e-10)
+reference <- c(1.19023216,1.65241292,2.05279663,2.40492848,2.79208688,3.41647881,4.13069980)
+stopifnot(max(abs(tab$a[tab$tau==.8]-reference))<1e-8)
+save_table(tab,"limiting_frontiers")
+knitr::kable(tab[,c("m","tau","a","normalized_frontier","ratio")],digits=8)
+```
+
+## 3. Panel count and detectability
+
+The following sequences are deliberately separate. Both operate on the already-taken sample-size limit. Increasing $m$ changes the matched significance level; relative efficiency and absolute heterogeneity need not move together. A high-detectability sequence is evaluated by direct integration of failure probability to avoid subtraction from one. Neither sequence demonstrates a joint limit or general monotonicity.
+
+```{r limits}
+many <- do.call(rbind,lapply(c(2,3,5,9,20,100,1000,10000,100000,1000000),frontier_row,tau=.8))
+many$scaled_absolute <- 2*log(many$m)*many$normalized_frontier
+save_table(many,"many_panel_limit")
+knitr::kable(many[,c("m","ratio","normalized_frontier","scaled_absolute")],digits=6)
+plot(many$m,many$ratio,log="x",type="b",ylim=c(.45,1),xlab="Panel count",ylab="Relative frontier (tau = 0.8)")
+abline(h=1,lty=2)
+rare <- expand.grid(m=c(2,9,20,100),r=c(.2,.05,.01,1e-3,1e-5,1e-7,1e-10))
+high <- do.call(rbind,lapply(seq_len(nrow(rare)),function(i) frontier_row(rare$m[i],1-rare$r[i])))
+high$failure <- 1-high$tau
+save_table(high,"high_detectability_limit")
+knitr::kable(high[,c("m","failure","ratio","normalized_frontier")],digits=10)
+plot(NA,xlim=range(-log10(high$failure)),ylim=c(.45,1),xlab="-log10(required failure probability)",ylab="Relative frontier")
+for (i in seq_along(unique(high$m))) {
+  mm <- unique(high$m)[i]
+  with(subset(high,m==mm),lines(-log10(failure),ratio,type="b",col=i,pch=i))
+}
+abline(h=.5,lty=2); legend("topright",paste("m =",unique(high$m)),col=seq_along(unique(high$m)),pch=seq_along(unique(high$m)),lty=1,bty="n")
+```
+
+## Interpretation boundary
+
+These computations are intended to assess agreement with the derived limiting experiment and clarify the comparative frontier. The full proofs, feasibility qualifications, supplementary identities and literature limitations remain in the separate reconciled note. The manuscript should select only results that advance the research story; numerical patterns alone are not mathematical claims. R and package versions are recorded below.
+
+```{r session}
+print(sessionInfo())
+```
