@@ -1,0 +1,173 @@
+---
+title: "C01 — Canonical Gaussian Frontier: Computational Validation"
+date: "`r Sys.Date()`"
+output: html_document
+params:
+  output_dir: "validation-output"
+---
+
+This report evaluates the accepted M1–M8 specification. It is a computational checkpoint, not a manuscript or claim of novelty. All data are synthetic; the observer knows the signed direction. Decoys are sampled with replacement. No AI service is used. The computations use fixed seeds; estimates and their standard errors are Monte Carlo quantities. The reports of sample-size patterns are exploratory, not asymptotic proofs.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = TRUE, message = FALSE, fig.width = 7, fig.height = 4.5)
+library(gothamloops.apophenia)
+stopifnot(dir.exists(params$output_dir))
+out <- normalizePath(params$output_dir, winslash = "/", mustWork = TRUE)
+RNGkind("Mersenne-Twister", "Inversion", "Rejection")
+```
+
+## 1. Independent exact reference checks
+
+The two-panel formula is recomputed using binomial coefficients rather than the package's hypergeometric implementation. The one-observation formula is checked using a separate explicit enumeration of the number of duplicated allocations and the two possible score orderings. A direct finite binomial sum also checks the conditional rank probability and ceiling.
+
+```{r exact}
+grid <- expand.grid(n = c(1L, 2L, 5L, 10L, 30L), d = c(0, .1, .5, 1, 2, 4))
+grid$package <- mapply(function(n,d) lineup_exact(n,2,d),grid$n,grid$d)
+grid$reference <- mapply(function(n,d) {
+  k <- 0:n
+  sum(choose(n,k)^2 * pnorm(d*sqrt(k/2))) / choose(2*n,n)
+},grid$n,grid$d)
+grid$error <- grid$package-grid$reference
+stopifnot(max(abs(grid$error)) < 1e-12)
+write.csv(grid,file.path(out,"exact_two_panel.csv"),row.names=FALSE)
+print(max(abs(grid$error)))
+
+one <- expand.grid(m=c(2L,3L,9L,20L),d=c(0,.2,1,3))
+one$package <- mapply(function(m,d) lineup_exact(1,m,d),one$m,one$d)
+one$reference <- mapply(function(m,d) {
+  b <- 0:(m-1)
+  p <- pnorm(d/sqrt(2))
+  sum(dbinom(b,m-1,.5)/(1+b) * ifelse(b==m-1,1,p))
+},one$m,one$d)
+stopifnot(max(abs(one$package-one$reference)) < 1e-12)
+write.csv(one,file.path(out,"exact_one_per_group.csv"),row.names=FALSE)
+
+ceiling <- expand.grid(n=c(1L,2L,3L,5L,10L,30L),m=c(2L,9L,20L))
+ceiling$K <- choose(2*ceiling$n,ceiling$n)
+ceiling$chance <- 1/ceiling$m
+ceiling$ceiling <- mapply(lineup_ceiling,ceiling$n,ceiling$m)
+ceiling$reference <- mapply(function(n,m) sum(dbinom(0:(m-1),m-1,1/choose(2*n,n))/(1+0:(m-1))),ceiling$n,ceiling$m)
+stopifnot(max(abs(ceiling$ceiling-ceiling$reference)) < 1e-12)
+write.csv(ceiling,file.path(out,"ceiling.csv"),row.names=FALSE)
+knitr::kable(ceiling[,c("n","m","chance","ceiling")],digits=8)
+```
+
+## 2. Three independent Monte Carlo methods
+
+Use 5,000 independent replicates per method, scenario and separation. The threshold and rank estimators share random numbers across separation values within their respective scenario, but use independent seeds from one another and from direct simulation. The acceptance radius is a simultaneous Hoeffding bound over all method/point estimates with family error at most 0.000001, accounting for the finite number of comparisons by a union bound. For reference cases, compare each method with the exact probability; for the general case compare methods using twice the radius. This is a smoke validation, not a high-precision study.
+
+```{r methods}
+scenarios <- data.frame(n=c(1L,5L,5L),m=c(9L,2L,9L))
+d <- c(0,.4,.8,1.2,2)
+reps <- 5000L
+methods <- do.call(rbind,lapply(seq_len(nrow(scenarios)),function(i) {
+  n <- scenarios$n[i]; m <- scenarios$m[i]
+  set.seed(1000+i)
+  direct <- do.call(rbind,lapply(d,function(x) {
+    z <- estimate_lineup_direct(n,m,x,reps)
+    data.frame(d=x,estimate=z$estimate,se=z$se,reps=z$reps)
+  }))
+  set.seed(2000+i)
+  threshold <- estimate_lineup_threshold(simulate_lineup_thresholds(n,m,reps),d)
+  set.seed(3000+i)
+  rank <- estimate_lineup_rank(n,m,d,reps)
+  a <- rbind(transform(direct,method="direct"),transform(threshold,method="threshold"),transform(rank,method="rank"))
+  transform(a,n=n,m=m,exact=if(n==1||m==2) lineup_exact(n,m,a$d) else ifelse(a$d==0,1/m,NA_real_))
+}))
+radius <- sqrt(log(2*nrow(methods)/1e-6)/(2*reps))
+known <- !is.na(methods$exact)
+stopifnot(all(abs(methods$estimate[known]-methods$exact[known]) <= radius))
+spread <- aggregate(estimate~n+m+d,methods,function(x) diff(range(x)))
+stopifnot(all(spread$estimate<=2*radius))
+write.csv(methods,file.path(out,"method_comparison.csv"),row.names=FALSE)
+knitr::kable(methods,digits=4)
+```
+
+```{r method-figure}
+cols <- c(direct="#333333",threshold="#0072B2",rank="#D55E00")
+subset_data <- subset(methods,n==5 & m==9)
+plot(NA,xlim=range(d),ylim=c(0,1),xlab="Mahalanobis separation",ylab="Estimated detection probability")
+for (method in names(cols)) {
+  a <- subset(subset_data,subset_data$method==method)
+  lines(a$d,a$estimate,type="b",pch=16,col=cols[method])
+  arrows(a$d,pmax(0,a$estimate-1.96*a$se),a$d,pmin(1,a$estimate+1.96*a$se),angle=90,code=3,length=.035,col=cols[method])
+}
+abline(h=1/9,lty=3)
+legend("bottomright",names(cols),col=cols,lty=1,pch=16,bty="n")
+```
+
+Error bars are pointwise normal approximations for Monte Carlo error, not simultaneous guarantees. The table records the observed per-replicate precision of each method; a finite simulation need not reproduce theoretical variance ordering at every point. Enumeration may be much slower than threshold estimation.
+
+## 3. Conventional benchmarks
+
+For the Hotelling benchmark, independently reconstruct noncentral F tail probabilities via the Poisson mixture of central chi-squares. Conditional on Poisson count k, the numerator degrees of freedom are 2+2k and the central F threshold is rescaled by 2/(2+2k). Omitted mixture mass is bounded by the Poisson upper tail.
+
+```{r conventional}
+bench <- expand.grid(n=c(2L,5L,30L),d=c(0,.25,.5,1,2),alpha=c(.05,1/9))
+bench$hotelling <- mapply(function(n,d,alpha) benchmark_detection(d,"hotelling",n,alpha),bench$n,bench$d,bench$alpha)
+bench$mixture <- mapply(function(n,d,alpha) {
+  nu <- 2*n-3; lambda <- n*d^2/2; cutoff <- qf(alpha,2,nu,lower.tail=FALSE)
+  k <- 0:qpois(1-1e-13,lambda/2)
+  sum(dpois(k,lambda/2)*pf(cutoff*2/(2+2*k),2+2*k,nu,lower.tail=FALSE))
+},bench$n,bench$d,bench$alpha)
+stopifnot(max(abs(bench$hotelling-bench$mixture))<1e-7)
+write.csv(bench,file.path(out,"hotelling_check.csv"),row.names=FALSE)
+
+exact_frontiers <- do.call(rbind,lapply(c(1L,2L,5L,10L,30L),function(n) {
+  tau <- .65; m <- 2L
+  l <- lineup_frontier_exact(n,m,tau)
+  z <- benchmark_frontier(tau,criterion="z",n=n,alpha=1/m)
+  stopifnot(l$status=="finite",z$status=="finite",l$H<z$H,abs(lineup_exact(n,m,l$d)-tau)<1e-7)
+  data.frame(n=n,m=m,tau=tau,lineup_H=l$H,z_H=z$H,ratio=l$H/z$H)
+}))
+write.csv(exact_frontiers,file.path(out,"exact_frontiers.csv"),row.names=FALSE)
+knitr::kable(exact_frontiers,digits=5)
+```
+
+## 4. General lineup frontier and sample size
+
+Fix m=9, Delta=2 and tau=.8. Evaluate a prespecified grid, d=0, .025, ..., 4, using independent sets of 10,000 threshold draws for each sample size. The bracket uses a simultaneous 95% guarantee over the grid for each sample size separately. These are not joint 95% guarantees across the three sample sizes. The curves and brackets do not establish any asymptotic scaling result.
+
+```{r general-frontier}
+ngrid <- c(5L,10L,30L)
+dgrid <- seq(0,4,by=.025)
+results <- lapply(ngrid,function(n) {
+  set.seed(4000+n)
+  lineup_frontier_bracket(simulate_lineup_thresholds(n,9,10000),dgrid,.8,Delta=2,level=.95)
+})
+summary <- do.call(rbind,lapply(seq_along(results),function(i) {
+  b <- results[[i]]; n <- ngrid[i]
+  z <- benchmark_frontier(.8,criterion="z",n=n,alpha=1/9)
+  h <- benchmark_frontier(.8,criterion="hotelling",n=n,alpha=1/9)
+  stopifnot(b$status=="bracketed",b$H_interval[1]<=b$H_interval[2])
+  data.frame(n=n,status=b$status,d_lower=b$d_interval[1],d_upper=b$d_interval[2],
+             H_lower=b$H_interval[1],H_upper=b$H_interval[2],
+             H_scaled_lower=b$H_interval[1]/(n*4),H_scaled_upper=b$H_interval[2]/(n*4),
+             z_H=z$H,hotelling_H=h$H)
+}))
+write.csv(summary,file.path(out,"general_frontiers.csv"),row.names=FALSE)
+curves <- do.call(rbind,lapply(seq_along(results),function(i) transform(results[[i]]$curve,n=ngrid[i])))
+write.csv(curves,file.path(out,"general_detection_curves.csv"),row.names=FALSE)
+knitr::kable(summary,digits=4)
+```
+
+```{r frontier-figure}
+plot(NA,xlim=range(dgrid),ylim=c(0,1),xlab="Mahalanobis separation",ylab="Optimal lineup detection probability")
+for(i in seq_along(results)) {
+  a <- results[[i]]$curve
+  lines(a$d,a$estimate,col=i,lwd=2)
+  lines(a$d,a$lower,col=i,lty=3)
+  lines(a$d,a$upper,col=i,lty=3)
+}
+abline(h=.8,lty=2)
+legend("bottomright",paste("n =",ngrid),col=seq_along(ngrid),lty=1,bty="n")
+```
+
+## 5. Reproducibility record
+
+```{r session}
+writeLines(capture.output(sessionInfo()),file.path(out,"sessionInfo.txt"))
+sessionInfo()
+```
+
+If all assertions above complete, the report records a passed numerical smoke validation. The package tests and R CMD check are separate acceptance gates. This report makes no claim about mathematical novelty or results for visual observers.

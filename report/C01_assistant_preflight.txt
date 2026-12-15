@@ -1,0 +1,14 @@
+C01 assistant-side preflight (Python/SciPy, not R execution)
+Independent numerical expressions checked:
+two-panel sum: 36 comparisons; maximum absolute difference 3.33e-16
+ceiling: 24 comparisons; maximum absolute difference 3.33e-16
+one per group: 16 comparisons; maximum absolute difference 2.22e-16
+rank identity: 1120 comparisons; maximum absolute difference 8.88e-16
+null rank average: 16 comparisons; maximum absolute difference 5.55e-17
+Hotelling mixture: 30 comparisons; maximum absolute difference 7.63e-14
+inverse: 5 comparisons; maximum absolute difference 8.77e-15
+Overall: 1247 comparisons passed.
+Simple balanced-delimiter scan: 13 R files and 8 report chunks passed (not an R parser).
+NAMESPACE exports and draft Rd file names match: 16.
+Accepted research note byte-identical, SHA256 548a9a91ed6afd9c756b1e37f711a8974b7fc9e68e8714e189113c0ee1848ba0.
+No R execution, tests, render, or R CMD check performed. No R package acceptance claim.

@@ -1,0 +1,11 @@
+"file","test","nb","failed","skipped","error","warning","passed"
+"test-estimators.R","threshold draws implement strict comparisons and duplicate weights",5,0,FALSE,FALSE,0,5
+"test-estimators.R","independent Monte Carlo methods agree with exact reference families",6,0,FALSE,FALSE,0,6
+"test-estimators.R","confidence brackets preserve frontier orientation and mathematical regimes",11,0,FALSE,FALSE,0,11
+"test-exact.R","two exact families agree with independent sums and boundaries",19,0,FALSE,FALSE,0,19
+"test-exact.R","rank identity telescopes and matches explicit binomial and occupancy expressions",112,0,FALSE,FALSE,0,112
+"test-experiment.R","balanced allocations are complete and sampling preserves balance",7,0,FALSE,FALSE,0,7
+"test-experiment.R","Gaussian model returns the correct truth and signed score",9,0,FALSE,FALSE,0,9
+"test-experiment.R","uniform tie breaking operates over panel indices",2,0,FALSE,FALSE,0,2
+"test-frontier.R","exact frontier has correct regimes, inversion and scale",22,0,FALSE,FALSE,0,22
+"test-frontier.R","benchmark inversions and size matched Z ordering are correct",25,0,FALSE,FALSE,0,25

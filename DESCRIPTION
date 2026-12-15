@@ -1,0 +1,16 @@
+Package: gothamloops.apophenia
+Title: Gaussian Lineup Frontiers for Constrained Heterogeneity
+Version: 0.0.0.9000
+Authors@R: person("Mackson", "Ncube", role = c("aut", "cre"), email = "macksonncube.stats@gmail.com", comment = c(ORCID = "0009-0001-2826-7490"))
+Description: Research reference implementations for balanced Gaussian lineup
+    experiments, optimal signed-score detection, and population heterogeneity
+    frontiers. Provides exact finite-sample benchmarks, Monte Carlo estimators,
+    and conventional statistical comparisons for mathematical investigation.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: stats, utils
+Suggests: testthat (>= 3.0.0), roxygen2, pkgload, rmarkdown, knitr, rcmdcheck
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.0.0

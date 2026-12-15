@@ -1,0 +1,11 @@
+^PROJECT_HANDOFF\.txt$
+^report$
+^data-raw$
+^scripts$
+^C01_ACCEPTANCE\.md$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.gitattributes$
+^\.gitignore$
+^\.git$
+^validation-output$

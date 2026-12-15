@@ -1,0 +1,121 @@
+GOTHAM LOOPS x APOPHENIA — RESEARCH HANDOFF
+2026-12-14 — M1-M8 accepted; C01 candidate prepared
+
+Scientific goal: maximize population within-group heterogeneity subject to a
+specified statistical detectability constraint. Conventional tests and visual
+lineups are different criteria; AI observers are optional later benchmarks.
+Researcher approved mathematics-led research cycle and separate R package
+name gothamloops.apophenia. Original Manuscript 1 (commit 70746c9, release
+manuscript-1-v1.0) and original game repositories must remain untouched.
+
+Accepted mathematics: report/Canonical_Gaussian_Lineup_Frontier_M1-M8_Reconciled.Rmd
+is the exact reconciled source accepted by the researcher on Dec 14, 2026.
+Two independent AI mathematical referee assessments substantively verified
+M1-M8. Required clarifications and proof supplements were reconciled. This
+is researcher acceptance of a mathematical checkpoint, not journal peer
+review, proof of novelty, or independent computational validation.
+
+Canonical experiment: n per group, m panels, independent uniform balanced
+signed allocations with replacement, hidden indexed target J, common pooled
+Gaussian observations conditional on the target labels. Known signed direction
+and covariance. Population H=trace(Sigma), isotropic p=2 H*d^2=2*Delta^2.
+Q* is continuous strictly increasing in d, chance 1/m, ceiling from duplicate
+allocations. Interior frontier unique and attained; thresholds at/below chance
+unbounded, thresholds at/above ceiling infeasible. Unrestricted covariance
+frontier is unbounded whenever feasible. Known-direction size-matched Z power
+strictly dominates signed oracle lineup power; Hotelling ordering unresolved.
+
+C01 candidate implementation: base R reference functions, exact m=2 and n=1
+formulas, stable rank and ceiling calculations, direct Monte Carlo, common
+random-threshold estimator, conditional-rank estimator, exact-reference
+inversion, conservative simultaneous grid confidence bracket for other cases,
+classification/Z/Hotelling benchmarks. Enumeration cap 20,000 by default.
+A priori grid requirement for Hoeffding bound. No deterministic exact inversion
+of noisy simulations. Numerical precision limits apply near probability
+boundaries. No novel theorem asserted beyond accepted note; estimator variance
+ordering follows iterated conditional expectation and total variance.
+
+Validation status: CANDIDATE, not accepted. R is unavailable in the assistant
+execution environment. R test suite, documentation regeneration, R CMD check,
+and rendered numerical evidence must be executed locally. No Git repository
+created, no remote actions, no paid API calls. Assistant Python/SciPy preflight passed 1,247 independent numerical formula comparisons;
+see report/C01_assistant_preflight.txt. This is not an R execution.
+Local archive only. MIT license
+and author metadata copied from the prior research package as provisional
+initial defaults. Review them before public release. No Git commit yet.
+
+Next bounded action: extract into a new directory, run scripts/validate-c01.R
+locally, return console evidence and latest validation ZIP. Reconcile failures
+and outputs, accept C01, then establish validated Git checkpoint. Public GitHub
+routing mightymetrika; verify active gh login before any remote mutation; no
+global credential modifications. Do not commit generated validation-output.
+
+After C01: investigate sample-size dependence of H*/(n*Delta^2) at fixed m,tau.
+Directional covariance geometry, individual dilution, batch augmentation,
+unsigned observers, empirical graphical observers and dedicated novelty review
+remain deferred. No manuscript or CRAN submission at this stage.
+
+AI assistance record: researcher supplied research concepts and direction,
+accepted M1-M8 and authorized C01. ChatGPT helped formulate and reconcile the
+mathematical note and prepared package candidate, tests and validation report.
+Assistant numerical spot checks (if recorded) are independent of local R
+execution; do not represent them as an R test pass. Researcher retains scientific
+responsibility and release authority.
+
+2026-12-14 — C01 validation evidence reconciled
+
+Local Windows 11 x64 / R 4.6.0 / Pandoc 3.8.3 validation passed after
+a documentation-only roxygen correction (three interval expressions in
+R/benchmarks.R and R/frontier.R). No executable R code changed in that fix.
+Evidence run 20261214-175858: 218/218 assertions passed across four test
+files; no skipped cases, errors, or warnings. Numerical assertions and
+HTML report rendering passed. R CMD check --no-manual: 0 errors, 0 warnings,
+0 notes (42.7 s). Assistant inspected the returned evidence archive and
+reconciled the report, CSV tables, status, session information and check log.
+Evidence archive SHA-256:
+67ba43698aa4e9e6109742d55aa0c04ea572ace70a6395dbd3f835df0eebaa56
+
+C01 computational validation passed. See report/C01_results.md and
+report/c01-results/ for the curated numerical evidence from this run.
+Keep the full original validation-output/20261214-175858 directory local
+and backed up; do not commit bulky generated files or machine-specific logs.
+The ZIP copy in Downloads is a transfer artifact, not the sole archive.
+No remote publication or Git commit is asserted here.
+
+The three estimators agree within the prespecified smoke-validation bounds.
+The rank estimator had smaller observed SE than both alternatives at all
+15 scenario/separation combinations; runtime efficiency was not measured.
+For n=5,10,30, m=9, Delta=2 and tau=.8, simultaneous grid brackets
+within each sample size give H*/(n*Delta^2) intervals approximately
+[.1270,.1515], [.1449,.1731], [.1463,.1852], respectively.
+These are not joint 95% confidence intervals across sample sizes and
+do not prove an asymptotic scaling result. Matched-size Z benchmark
+exceeds the upper lineup bracket in each case; Hotelling is below the
+lower bracket for these three examples only. No universal Hotelling ordering.
+
+Next: establish local Git baseline after researcher review. Verify public
+account routing mightymetrika before any remote mutation; no global
+credential changes. Publication requires a separate decision. Next
+mathematical task: fixed-m local-alternative asymptotics and the limit of
+H*/(n*Delta^2); start with the exact m=2 case. Existing repositories remain
+unchanged. No AI experiments, manuscript submission or CRAN release.
+
+2026-12-14 - Open science and publication decision
+
+Researcher accepted C01 and authorized public publication under
+mightymetrika/gothamloops.apophenia.
+
+Mightymetrika research is open by default. Early dissemination,
+reproducibility and collaboration take priority over withholding
+research to protect novelty claims or publication priority.
+
+Publish mathematical notes, computational implementations,
+validated results and clearly identified preliminary findings.
+Protect credentials, confidential data and private client work.
+
+Future accepted checkpoints should be committed, pushed and
+verified on the public repository. Preserve the distinction
+between independent AI assessment and journal peer review.
+
+Next mathematical checkpoint: M9-M11, asymptotic detection,
+heterogeneity frontier scaling and comparative efficiency.
